@@ -26,9 +26,20 @@ export default function Sidebar({ password, documents, onDocumentsChange, subjec
     }
   }
 
+  const [deleteError, setDeleteError] = useState("");
+  const [deletingId, setDeletingId] = useState(null);
+
   async function handleDelete(documentId) {
-    await deleteDocument({ documentId, password });
-    onDocumentsChange();
+    setDeleteError("");
+    setDeletingId(documentId);
+    try {
+      await deleteDocument({ documentId, password });
+      onDocumentsChange();
+    } catch (err) {
+      setDeleteError(err.message || "Delete failed.");
+    } finally {
+      setDeletingId(null);
+    }
   }
 
   return (
@@ -37,7 +48,7 @@ export default function Sidebar({ password, documents, onDocumentsChange, subjec
         <div className="w-8 h-8 rounded-full bg-marker flex items-center justify-center shrink-0">
           <BookOpen size={16} className="text-paper" strokeWidth={2.5} />
         </div>
-        <span className="font-display text-lg font-semibold">dataQapps Study Desk</span>
+        <span className="font-display text-lg font-semibold">Study Desk</span>
       </div>
 
       <div className="px-5 py-4 border-b border-white/10">
@@ -93,6 +104,7 @@ export default function Sidebar({ password, documents, onDocumentsChange, subjec
         <p className="text-xs uppercase tracking-wide text-paper/50 mb-3">
           Library ({documents.length})
         </p>
+        {deleteError && <p className="text-xs text-red-300 mb-2">{deleteError}</p>}
         {documents.length === 0 && (
           <p className="text-sm text-paper/40">
             No materials yet. Upload a textbook chapter or syllabus to get started.
@@ -113,10 +125,15 @@ export default function Sidebar({ password, documents, onDocumentsChange, subjec
               </div>
               <button
                 onClick={() => handleDelete(doc.document_id)}
-                className="opacity-0 group-hover:opacity-100 transition-opacity text-paper/40 hover:text-red-300 shrink-0"
+                disabled={deletingId === doc.document_id}
+                className="opacity-0 group-hover:opacity-100 transition-opacity text-paper/40 hover:text-red-300 shrink-0 disabled:opacity-100"
                 title="Remove document"
               >
-                <Trash2 size={14} />
+                {deletingId === doc.document_id ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  <Trash2 size={14} />
+                )}
               </button>
             </li>
           ))}

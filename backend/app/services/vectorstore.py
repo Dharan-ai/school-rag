@@ -8,6 +8,9 @@ settings = get_settings()
 _client = QdrantClient(url=settings.qdrant_url, api_key=settings.qdrant_api_key)
 
 
+FILTERABLE_FIELDS = ["document_id", "subject"]
+
+
 def ensure_collection():
     collections = [c.name for c in _client.get_collections().collections]
     if settings.qdrant_collection not in collections:
@@ -17,6 +20,7 @@ def ensure_collection():
                 size=settings.embedding_dim, distance=qmodels.Distance.COSINE
             ),
         )
+        _create_missing_indexes()
         return
 
     # If the collection exists but was created with a different embedding size
@@ -31,6 +35,22 @@ def ensure_collection():
                 size=settings.embedding_dim, distance=qmodels.Distance.COSINE
             ),
         )
+
+    _create_missing_indexes()
+
+
+def _create_missing_indexes():
+    """Qdrant Cloud requires an explicit payload index before you can filter or
+    delete-by-filter on a field. Safe to call repeatedly -- skips fields already indexed."""
+    info = _client.get_collection(settings.qdrant_collection)
+    existing = set((info.payload_schema or {}).keys())
+    for field in FILTERABLE_FIELDS:
+        if field not in existing:
+            _client.create_payload_index(
+                collection_name=settings.qdrant_collection,
+                field_name=field,
+                field_schema=qmodels.PayloadSchemaType.KEYWORD,
+            )
 
 
 def upsert_chunks(document_id: str, document_name: str, subject: str | None,
@@ -99,6 +119,7 @@ def list_documents() -> list[dict]:
 
 
 def delete_document(document_id: str):
+    ensure_collection()
     _client.delete(
         collection_name=settings.qdrant_collection,
         points_selector=qmodels.FilterSelector(

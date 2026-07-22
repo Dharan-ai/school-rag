@@ -37,7 +37,7 @@ export default function Sidebar({ password, documents, onDocumentsChange, subjec
         <div className="w-8 h-8 rounded-full bg-marker flex items-center justify-center shrink-0">
           <BookOpen size={16} className="text-paper" strokeWidth={2.5} />
         </div>
-        <span className="font-display text-lg font-semibold">Study Desk</span>
+        <span className="font-display text-lg font-semibold">dataQapps Study Desk</span>
       </div>
 
       <div className="px-5 py-4 border-b border-white/10">

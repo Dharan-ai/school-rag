@@ -35,7 +35,7 @@ export default function LoginGate({ onSuccess }) {
           <div className="w-10 h-10 rounded-full bg-marker flex items-center justify-center">
             <BookOpen size={20} className="text-paper" strokeWidth={2.5} />
           </div>
-          <span className="font-display text-2xl font-semibold text-ink">Study Desk</span>
+          <span className="font-display text-2xl font-semibold text-ink">dataQapps Study Desk</span>
         </div>
         <form
           onSubmit={handleSubmit}
@@ -58,7 +58,7 @@ export default function LoginGate({ onSuccess }) {
             disabled={checking || !password}
             className="mt-4 w-full rounded-lg bg-marker text-white font-medium py-2.5 hover:bg-marker-dark transition-colors disabled:opacity-50"
           >
-            {checking ? "Checking…" : "Enter classroom"}
+            {checking ? "Entering into the Classroom…" : "Enter classroom"}
           </button>
         </form>
       </div>

@@ -17,7 +17,7 @@ async def chat(req: ChatRequest):
 
     try:
         query_vector = llm.embed_query(question)
-        hits = vectorstore.search(query_vector, settings.top_k, req.subject_filter)
+        hits = vectorstore.search(query_vector, settings.top_k, req.standard, req.subject_filter)
     except Exception as e:
         raise HTTPException(500, f"Search failed: {e}")
 

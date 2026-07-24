@@ -15,7 +15,9 @@ services:
         sync: false
       - key: QDRANT_COLLECTION
         value: school_documents
-      - key: APP_ACCESS_PASSWORD
+      - key: STUDENT_ACCESS_PASSWORD
+        sync: false
+      - key: TEACHER_ACCESS_PASSWORD
         sync: false
       - key: CORS_ORIGINS
         sync: false

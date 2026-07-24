@@ -4,7 +4,7 @@ import ReactMarkdown from "react-markdown";
 import SourceTab from "./SourceTab";
 import { askQuestion } from "../api";
 
-export default function ChatWindow({ password, subjectFilter, hasDocuments }) {
+export default function ChatWindow({ password, standard, subjectFilter, hasDocuments }) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -22,7 +22,7 @@ export default function ChatWindow({ password, subjectFilter, hasDocuments }) {
     setMessages((m) => [...m, { role: "student", text: question }]);
     setLoading(true);
     try {
-      const res = await askQuestion({ question, subjectFilter, password });
+      const res = await askQuestion({ question, standard, subjectFilter, password });
       setMessages((m) => [...m, { role: "tutor", text: res.answer, sources: res.sources }]);
     } catch (err) {
       setMessages((m) => [
@@ -48,7 +48,7 @@ export default function ChatWindow({ password, subjectFilter, hasDocuments }) {
               </h1>
               <p className="text-ink-soft text-sm max-w-md mx-auto">
                 {hasDocuments
-                  ? "Ask a question and I'll answer using only what's in your uploaded materials, with sources you can check."
+                  ? "Ask a question and I'll answer using only what's in this class's uploaded materials, with sources you can check."
                   : "Upload a textbook chapter, syllabus, or notes from the sidebar first — then ask away."}
               </p>
             </div>

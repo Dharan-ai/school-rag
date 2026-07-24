@@ -35,10 +35,15 @@ school-rag/
 3. From the cluster dashboard, copy the **Cluster URL** (`QDRANT_URL`, looks like
    `https://xxxxx.cloud.qdrant.io`) and generate an **API key** (`QDRANT_API_KEY`).
 
-### Pick a class access password
-Any string you like, e.g. `class10-2026`. This is `APP_ACCESS_PASSWORD` — it's a single
-shared password students/teachers type once, not full user accounts. Good enough to keep
-random internet strangers from burning your free API quota; not meant for sensitive data.
+### Pick a student passcode and a teacher passcode
+Two separate codes, not full user accounts:
+- `STUDENT_ACCESS_PASSWORD` — give this to students. It lets them ask questions and browse
+  materials, but not upload or delete anything.
+- `TEACHER_ACCESS_PASSWORD` — give this to teachers/staff only. It unlocks uploading and
+  deleting materials, in addition to everything students can do.
+
+Good enough to separate the two roles for a classroom; not meant for sensitive data or as
+a substitute for real per-user accounts.
 
 ---
 
@@ -117,14 +122,20 @@ git push -u origin main
 
 ## 4. Using the app
 
-- Open the site, enter the class access password.
-- In the sidebar, optionally tag an upload with a subject (e.g. "Class 10 Science"),
-  then upload the PDF/DOCX/PPTX/TXT. It's chunked, embedded, and indexed automatically.
-- Ask questions in the chat. Answers cite the source document, page, and excerpt — click
-  a source tab to expand the excerpt.
-- Use the subject dropdown to restrict answers to one subject once you have several
-  uploaded.
-- Delete outdated documents (e.g. last year's syllabus) from the sidebar any time.
+- Open the site — you'll see **Student Login** and **Teacher Login**.
+- **Students:** click Student Login, pick your standard (1st–12th), then enter the student
+  access code. You land straight in that class's chat — you can ask questions and browse
+  the library, but can't upload or delete anything.
+- **Teachers:** click Teacher Login, enter the teacher access code, then pick any standard
+  from the class picker (which shows how many documents each class already has). Inside a
+  classroom, optionally tag an upload with a book/topic (e.g. "Science"), then upload the
+  PDF/DOCX/PPTX/TXT — it's chunked, embedded, and indexed automatically under that standard.
+  Teachers can also delete outdated documents (e.g. last year's syllabus) any time.
+- Either role: ask questions in the chat. Answers cite the source document, page, and
+  excerpt — click a source tab to expand it. Use the topic dropdown to narrow answers to
+  one book/subject once a class has several uploads.
+- "All classes" in the sidebar takes a teacher back to the full picker, and a student back
+  to the class-picker they started from.
 
 ## 5. Free-tier limits to know
 

@@ -3,7 +3,7 @@ from fastapi import APIRouter, UploadFile, File, Form, Depends, HTTPException
 
 from app.services import document_processor, vectorstore, llm
 from app.models import UploadResponse
-from app.auth import verify_access
+from app.auth import verify_teacher
 from app.config import get_settings
 
 router = APIRouter(prefix="/api", tags=["upload"])
@@ -13,8 +13,15 @@ ALLOWED_EXT = {"pdf", "docx", "pptx", "txt", "md"}
 MAX_FILE_MB = 25
 
 
-@router.post("/upload", response_model=UploadResponse, dependencies=[Depends(verify_access)])
-async def upload_document(file: UploadFile = File(...), subject: str = Form(default="")):
+@router.post("/upload", response_model=UploadResponse, dependencies=[Depends(verify_teacher)])
+async def upload_document(
+    file: UploadFile = File(...),
+    standard: str = Form(...),
+    subject: str = Form(default=""),
+):
+    if standard not in vectorstore.VALID_STANDARDS:
+        raise HTTPException(400, "standard must be one of 1-12.")
+
     ext = file.filename.lower().rsplit(".", 1)[-1] if "." in file.filename else ""
     if ext not in ALLOWED_EXT:
         raise HTTPException(400, f"Unsupported file type .{ext}. Allowed: {', '.join(sorted(ALLOWED_EXT))}")
@@ -46,6 +53,7 @@ async def upload_document(file: UploadFile = File(...), subject: str = Form(defa
             vectorstore.upsert_chunks(
                 document_id=document_id,
                 document_name=file.filename,
+                standard=standard,
                 subject=subject or None,
                 chunks=batch,
                 vectors=vectors,
@@ -56,6 +64,7 @@ async def upload_document(file: UploadFile = File(...), subject: str = Form(defa
     return UploadResponse(
         document_id=document_id,
         document_name=file.filename,
+        standard=standard,
         chunk_count=len(chunks),
         message=f"Uploaded and indexed {len(chunks)} chunks from {file.filename}.",
     )

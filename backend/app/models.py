@@ -4,7 +4,8 @@ from typing import Optional
 
 class ChatRequest(BaseModel):
     question: str
-    subject_filter: Optional[str] = None  # e.g. "Class 10 Science", filter by document tag
+    standard: str  # e.g. "10" -- restricts answers to that class's materials
+    subject_filter: Optional[str] = None  # e.g. "Science", further narrows within the standard
 
 
 class Source(BaseModel):
@@ -23,6 +24,7 @@ class ChatResponse(BaseModel):
 class DocumentInfo(BaseModel):
     document_id: str
     document_name: str
+    standard: str
     subject: Optional[str] = None
     chunk_count: int
 
@@ -30,5 +32,6 @@ class DocumentInfo(BaseModel):
 class UploadResponse(BaseModel):
     document_id: str
     document_name: str
+    standard: str
     chunk_count: int
     message: str

@@ -7,8 +7,8 @@ settings = get_settings()
 
 _client = QdrantClient(url=settings.qdrant_url, api_key=settings.qdrant_api_key)
 
-
-FILTERABLE_FIELDS = ["document_id", "subject"]
+VALID_STANDARDS = [str(i) for i in range(1, 13)]
+FILTERABLE_FIELDS = ["document_id", "standard", "subject"]
 
 
 def ensure_collection():
@@ -53,7 +53,7 @@ def _create_missing_indexes():
             )
 
 
-def upsert_chunks(document_id: str, document_name: str, subject: str | None,
+def upsert_chunks(document_id: str, document_name: str, standard: str, subject: str | None,
                    chunks: list[dict], vectors: list[list[float]]):
     points = []
     for chunk, vector in zip(chunks, vectors):
@@ -64,6 +64,7 @@ def upsert_chunks(document_id: str, document_name: str, subject: str | None,
                 payload={
                     "document_id": document_id,
                     "document_name": document_name,
+                    "standard": standard,
                     "subject": subject,
                     "page": chunk["page"],
                     "text": chunk["text"],
@@ -73,13 +74,22 @@ def upsert_chunks(document_id: str, document_name: str, subject: str | None,
     _client.upsert(collection_name=settings.qdrant_collection, points=points)
 
 
-def search(query_vector: list[float], top_k: int, subject_filter: str | None = None):
-    ensure_collection()
-    query_filter = None
-    if subject_filter:
-        query_filter = qmodels.Filter(
-            must=[qmodels.FieldCondition(key="subject", match=qmodels.MatchValue(value=subject_filter))]
+def _build_filter(standard: str | None, subject_filter: str | None) -> qmodels.Filter | None:
+    conditions = []
+    if standard:
+        conditions.append(
+            qmodels.FieldCondition(key="standard", match=qmodels.MatchValue(value=standard))
         )
+    if subject_filter:
+        conditions.append(
+            qmodels.FieldCondition(key="subject", match=qmodels.MatchValue(value=subject_filter))
+        )
+    return qmodels.Filter(must=conditions) if conditions else None
+
+
+def search(query_vector: list[float], top_k: int, standard: str, subject_filter: str | None = None):
+    ensure_collection()
+    query_filter = _build_filter(standard, subject_filter)
     results = _client.query_points(
         collection_name=settings.qdrant_collection,
         query=query_vector,
@@ -90,14 +100,17 @@ def search(query_vector: list[float], top_k: int, subject_filter: str | None = N
     return results.points
 
 
-def list_documents() -> list[dict]:
-    """Aggregate distinct documents by scrolling all points (fine for small/medium libraries)."""
+def list_documents(standard: str | None = None) -> list[dict]:
+    """Aggregate distinct documents by scrolling all points (fine for small/medium libraries).
+    If `standard` is given, only documents tagged with that class are returned."""
     ensure_collection()
+    scroll_filter = _build_filter(standard, None)
     docs: dict[str, dict] = {}
     next_offset = None
     while True:
         records, next_offset = _client.scroll(
             collection_name=settings.qdrant_collection,
+            scroll_filter=scroll_filter,
             limit=256,
             offset=next_offset,
             with_payload=True,
@@ -109,6 +122,7 @@ def list_documents() -> list[dict]:
                 docs[doc_id] = {
                     "document_id": doc_id,
                     "document_name": r.payload.get("document_name"),
+                    "standard": r.payload.get("standard"),
                     "subject": r.payload.get("subject"),
                     "chunk_count": 0,
                 }

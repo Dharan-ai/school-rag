@@ -16,9 +16,18 @@ async function handle(res) {
   return res.json();
 }
 
-export async function uploadDocument({ file, subject, password }) {
+export async function verifyAccess({ password }) {
+  const res = await fetch(`${API_BASE}/api/auth/verify`, {
+    method: "POST",
+    headers: authHeaders(password),
+  });
+  return handle(res); // { role: "student" | "teacher" }
+}
+
+export async function uploadDocument({ file, standard, subject, password }) {
   const form = new FormData();
   form.append("file", file);
+  form.append("standard", standard);
   form.append("subject", subject || "");
   const res = await fetch(`${API_BASE}/api/upload`, {
     method: "POST",
@@ -28,17 +37,24 @@ export async function uploadDocument({ file, subject, password }) {
   return handle(res);
 }
 
-export async function askQuestion({ question, subjectFilter, password }) {
+export async function askQuestion({ question, standard, subjectFilter, password }) {
   const res = await fetch(`${API_BASE}/api/chat`, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...authHeaders(password) },
-    body: JSON.stringify({ question, subject_filter: subjectFilter || null }),
+    body: JSON.stringify({ question, standard, subject_filter: subjectFilter || null }),
   });
   return handle(res);
 }
 
-export async function listDocuments({ password }) {
-  const res = await fetch(`${API_BASE}/api/documents`, {
+export async function listDocuments({ password, standard }) {
+  const url = new URL(`${API_BASE}/api/documents`);
+  if (standard) url.searchParams.set("standard", standard);
+  const res = await fetch(url, { headers: authHeaders(password) });
+  return handle(res);
+}
+
+export async function getStandards({ password }) {
+  const res = await fetch(`${API_BASE}/api/standards`, {
     headers: authHeaders(password),
   });
   return handle(res);

@@ -10,7 +10,7 @@ export default function HomePage() {
         <div className="w-16 h-16 rounded-2xl bg-marker flex items-center justify-center mx-auto mb-6">
           <BookOpen size={30} className="text-paper" strokeWidth={2.5} />
         </div>
-        <h1 className="font-display text-4xl font-semibold text-ink mb-3">Study Desk</h1>
+        <h1 className="font-display text-4xl font-semibold text-ink mb-3">AI Companion for TN Schools</h1>
         <p className="text-ink-soft mb-10">
           Ask questions about your syllabus and textbooks, and get answers grounded only in
           what your school has uploaded — with sources you can check.

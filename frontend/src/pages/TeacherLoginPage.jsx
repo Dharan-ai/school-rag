@@ -6,7 +6,7 @@ export default function TeacherLoginPage({ onLogin }) {
 
   return (
     <PasscodeForm
-      title="Study Desk"
+      title="Teacher Login"
       subtitle="Teacher access code"
       expectedRole="teacher"
       backTo="/"

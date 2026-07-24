@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     top_k: int = int(os.getenv("TOP_K", "5"))
     embedding_model: str = "gemini-embedding-001"
     embedding_dim: int = 3072
-    generation_model: str = "gemini-2.0-flash"
+    generation_model: str = "gemini-3.1-flash-lite"
 
     @property
     def cors_origin_list(self) -> list[str]:

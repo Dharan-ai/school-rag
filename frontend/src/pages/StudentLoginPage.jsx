@@ -17,7 +17,7 @@ export default function StudentLoginPage({ onLogin }) {
 
   return (
     <PasscodeForm
-      title="Study Desk"
+      title="Student Login"
       subtitle={`Student access code for ${ORDINAL[standard]} Standard`}
       expectedRole="student"
       backTo="/student"
